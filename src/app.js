@@ -200,11 +200,7 @@ function render() {
   $('came-n').textContent = done.length || '';
   $('done').replaceChildren(...done.map(row));
 
-  const days = L.activeDays(state), s = L.streaks(days, today);
-  roll(s.current);
-  $('unit').textContent = s.current === 1 ? 'day' : 'days';
   hello(state.name ? `Hello, ${state.name}` : 'Hello');
-  $('caption').textContent = L.dayLine(s, open.length > 0);
   $('becoming').hidden = !state.identity;
   $('becoming').textContent = `Becoming someone who ${state.identity}.`;
   renderToday(open.length);
@@ -212,11 +208,23 @@ function render() {
   renderMemories();
   renderStart();
   $('date').textContent = L.toDate(today).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  renderNext();
+  scene?.update(dreams, today);
+  renderStreak();
+  if (focus) document.querySelector(`[data-k="${focus}"]`)?.focus({ preventScroll: true });
+}
+
+// Everything that follows from the days you showed up. Also runs on its own when a mood is noted.
+function renderStreak() {
+  const days = L.activeDays(state), s = L.streaks(days, today);
+  roll(s.current);
+  $('unit').textContent = s.current === 1 ? 'day' : 'days';
+  $('caption').textContent = L.dayLine(s, state.dreams.some((d) => !d.doneOn));
   $('days').replaceChildren(...Array.from({ length: 7 }, (_, i) => {
     const k = L.addDays(today, i - 6), date = L.toDate(k), on = days.has(k);
-    const n = state.dreams.filter((d) => d.steps.includes(k) || d.doneOn === k).length;
+    const n = L.dayCount(state, k);
     const li = el('li', { className: on ? 'on' : '' }, el('i', { textContent: n || '' }),
-      el('span', { className: 'sr', textContent: `${date.toLocaleDateString(undefined, { weekday: 'long' })}: ${on ? 'step taken' : 'no step'}` }));
+      el('span', { className: 'sr', textContent: `${date.toLocaleDateString(undefined, { weekday: 'long' })}: ${on ? 'showed up' : 'nothing noted'}` }));
     const letter = el('span', { textContent: date.toLocaleDateString(undefined, { weekday: 'narrow' }) });
     letter.setAttribute('aria-hidden', 'true');
     li.append(letter);
@@ -225,13 +233,10 @@ function render() {
     return li;
   }));
 
-  renderNext();
   const won = L.badges(days);
   renderBadges(won, s);
-  scene?.update(dreams, today);
   if (shown && !shown.today && s.today && s.current > shown.current) celebrate(won.find((b) => b.earnedOn === today && b.days === s.current));
   shown = s;
-  if (focus) document.querySelector(`[data-k="${focus}"]`)?.focus({ preventScroll: true });
 }
 
 function hello(text) {
@@ -321,10 +326,8 @@ function renderMemories() {
     star.setAttribute('aria-label', `Star the memory from ${long(k)}`);
     star.dataset.k = 'm' + k;
     const drop = el('button', { type: 'button', className: 'drop', textContent: 'Remove', onclick() {
-      const notes = { ...state.notes };
-      delete notes[k];
       if (k === today) writing = false;
-      set({ ...state, notes, stars: state.stars.filter((s) => s !== k) }, { message: 'Memory removed.', undo: true });
+      set(L.removeNote(state, k), { message: 'Memory removed.', undo: true });
     } });
     drop.setAttribute('aria-label', `Remove the memory from ${long(k)}`);
     const d = L.toDate(k), name = d.toLocaleDateString(undefined, { month: 'long', year: k.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric' });
@@ -349,7 +352,7 @@ $('mem-more').onclick = () => { shownMemories += 12; renderMemories(); };
 // Mark the section you are in
 const mood = createMood({
   get: () => ({ moods: state.moods, today, calm: calm.matches }),
-  put(entry) { state = { ...state, moods: { ...state.moods, [today]: entry } }; hideToast(); if (!save()) toast("Couldn't save. This browser's storage is full or blocked."); },
+  put(entry) { state = { ...state, moods: { ...state.moods, [today]: entry } }; hideToast(); renderStreak(); if (!save()) toast("Couldn't save. This browser's storage is full or blocked."); },
 });
 const links = [...document.querySelectorAll('nav a')];
 const spy = new IntersectionObserver((es) => {
@@ -460,7 +463,7 @@ function renderBadges(won, s) {
 function openProgress(part) {
   const days = L.activeDays(state), s = L.streaks(days, today), done = new Set(state.dreams.map((d) => d.doneOn).filter(Boolean));
   const long = (k) => L.toDate(k).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-  $('stats').replaceChildren(...[['Current streak', s.current], ['Best streak', s.best], ['Days with a step', days.size], ['Dreams come true', state.dreams.filter((d) => d.doneOn).length]]
+  $('stats').replaceChildren(...[['Current streak', s.current], ['Best streak', s.best], ['Days you showed up', days.size], ['Dreams come true', state.dreams.filter((d) => d.doneOn).length]]
     .map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
   const keys = L.calendar(today, 16);
   $('cal').replaceChildren(...keys.map((k) => {
@@ -468,7 +471,7 @@ function openProgress(part) {
     if (k === today) c.classList.add('now');
     return c;
   }));
-  $('cal').setAttribute('aria-label', `Steps taken on ${keys.filter((k) => days.has(k)).length} days in the last 16 weeks`);
+  $('cal').setAttribute('aria-label', `You showed up on ${keys.filter((k) => days.has(k)).length} days in the last 16 weeks`);
   $('all').replaceChildren(...L.badges(days).map((b) => el('li', { className: b.earnedOn ? '' : 'todo' }, medal(b.days, !!b.earnedOn),
     el('strong', { textContent: b.name }), el('span', { textContent: b.earnedOn ? L.toDate(b.earnedOn).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : `${b.days}-day streak` }))));
   $('progress').showModal();

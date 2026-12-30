@@ -99,3 +99,21 @@ test('today share, good days, and moods or stars in a save', () => {
   assert.deepEqual(s.moods['2026-12-30'].tags, ['Work', 'Rest']);
   assert.deepEqual(L.goodDays(s.moods).map((x) => x.tag), ['Rest', 'Work']);
 });
+test('a mood or a memory counts towards the streak, once a day', () => {
+  const s = L.emptyState();
+  s.moods['2026-12-28'] = { m: 1, tags: [] };
+  s.notes['2026-12-29'] = 'calm';
+  assert.deepEqual(L.streaks(L.activeDays(s), T), { current: 2, best: 2, today: false, missed: false });
+  s.moods[T] = { m: 4, tags: [] };
+  s.notes[T] = 'a walk';
+  s.dreams.push({ ...L.newDream('a', 'week', T), steps: [T] });
+  assert.equal(L.streaks(L.activeDays(s), T).current, 3);
+  assert.equal(L.dayCount(s, T), 3);
+  assert.equal(L.dayCount(s, '2026-12-27'), 0);
+});
+test('removing a memory keeps its day', () => {
+  const s = { ...L.emptyState(), notes: { '2026-12-29': 'x', [T]: 'y' }, stars: ['2026-12-29'] };
+  const after = L.removeNote(s, '2026-12-29');
+  assert.deepEqual([after.notes, after.stars], [{ [T]: 'y' }, []]);
+  assert.equal(L.streaks(L.activeDays(after), T).current, 2);
+});

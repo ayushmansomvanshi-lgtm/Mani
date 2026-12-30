@@ -51,8 +51,9 @@ export function newDream(title, horizon, today) {
   };
 }
 
+// A day counts when you took a step, finished a dream, noted a mood or wrote a memory.
 export function activeDays(state) {
-  const days = new Set(state.keptDays);
+  const days = new Set([...state.keptDays, ...Object.keys(state.moods), ...Object.keys(state.notes)]);
   for (const d of state.dreams) {
     d.steps.forEach((s) => days.add(s));
     if (d.doneOn) days.add(d.doneOn);
@@ -121,6 +122,17 @@ export function removeDream(state, id) {
   return { ...state, dreams: state.dreams.filter((x) => x.id !== id), keptDays: [...kept].sort() };
 }
 
+// Removing a memory keeps its day too, for the same reason.
+export function removeNote(state, day) {
+  if (!state.notes[day]) return state;
+  const { [day]: _, ...notes } = state.notes;
+  return { ...state, notes, stars: state.stars.filter((s) => s !== day), keptDays: [...new Set([...state.keptDays, day])].sort() };
+}
+
+// How many things you did on a day: dreams moved forward, plus a mood and a memory.
+export const dayCount = (state, day) =>
+  state.dreams.filter((d) => d.steps.includes(day) || d.doneOn === day).length + (state.moods[day] ? 1 : 0) + (state.notes[day] ? 1 : 0);
+
 export function dueText(due, today) {
   const n = daysBetween(today, due);
   if (n === 0) return 'Due today';
@@ -132,7 +144,7 @@ export function dueText(due, today) {
 export function dayLine({ today, missed }, hasDreams) {
   if (today) return 'You showed up today. That is enough.';
   if (!hasDreams) return 'What would you like to come true?';
-  if (missed) return 'You missed yesterday, and that is fine. One step today keeps your streak.';
+  if (missed) return 'You missed yesterday, and that is fine. A step, a mood or a memory today keeps your streak.';
   return 'One small step is enough for today.';
 }
 
