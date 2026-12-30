@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('dreams.scheme') ?? 'light dark'; } catch {}</script>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Dreams</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Cpath d='M20 6a10 10 0 1 0 0 20A12 12 0 0 1 20 6z' fill='%236aa5ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky"><canvas id="sky" aria-hidden="true"></canvas></div>
+
+<header class="top"><div class="inner">
+  <a class="brand" href="#today">Dreams</a>
+  <p id="date"></p>
+  <button class="icon liquid" type="button" id="more" popovertarget="menu" aria-label="More">
+    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></g></svg>
+  </button>
+  <div id="menu" class="sheet" popover>
+    <button type="button" id="rename">Name and intention</button>
+    <button type="button" id="theme-open">Theme</button>
+    <button type="button" id="motion"></button>
+    <button type="button" id="buzz" hidden></button>
+    <button type="button" id="backup">Save a backup</button>
+    <button type="button" id="restore">Restore a backup</button>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+  </div>
+</div></header>
+
+<nav class="dock liquid" aria-label="Sections">
+  <a href="#today"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></g></svg><span>Today</span></a>
+  <a href="#dreams"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7l1.6 1.6L8.500 5.500M4 16l1.600 1.600 2.900-3.100M12 7.500h8M12 16.500h8"/></g></svg><span>Dreams</span></a>
+  <button type="button" id="dock-add" aria-label="Add a dream"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></g></svg></button>
+  <a href="#mood"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.500"/><path d="M8.500 14c1.800 2.600 5.200 2.600 7 0M9 9.500v.8M15 9.500v.8"/></g></svg><span>Mood</span></a>
+  <a href="#memories"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12v16H6zM9.500 8.500h5M9.500 12h5"/></g></svg><span>Memories</span></a>
+</nav>
+
+<section class="hero" id="today" aria-labelledby="hello">
+  <div class="hi">
+    <h1 id="hello"></h1>
+    <p id="caption"></p>
+    <p id="becoming" hidden></p>
+  </div>
+  <div id="window"></div>
+  <div class="go">
+    <div id="dots" role="group" aria-label="Your dreams"></div>
+    <p id="go-tiny" hidden></p>
+    <div class="act liquid">
+      <button type="button" class="solid" id="go-step"></button>
+      <button type="button" class="round" id="quiet-open" aria-label="One quiet minute" title="One quiet minute">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2.500 2.500 0 1 1-2.500 2.500" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<main>
+<section class="part" id="dreams" aria-labelledby="dreams-h">
+  <div class="rule"><span>Dreams</span><span id="open-n"></span></div>
+  <h2 class="lead" id="dreams-h">One small step a day is how a dream gets done.</h2>
+  <div class="bento">
+  <section class="tile today" aria-labelledby="pct-h">
+    <h3 id="pct-h">Today</h3>
+    <p class="huge" id="pct">0%</p>
+    <p id="pct-line"></p>
+    <div class="ticks" id="ticks" aria-hidden="true"><i></i><b></b></div>
+    <div class="ends" aria-hidden="true"><span>0</span><span>100%</span></div>
+  </section>
+
+  <section class="tile streak" id="streak" aria-labelledby="streak-h">
+    <div class="head"><h2 id="streak-h">Streak</h2><button type="button" class="link" data-open="history">History</button></div>
+    <p class="count"><strong id="count">0</strong> <span id="unit">days</span></p>
+    <ol id="days"></ol>
+  </section>
+
+  <section class="tile badges" aria-labelledby="badges-h">
+    <div class="head"><h2 id="badges-h">Badges</h2><button type="button" class="link" data-open="badges" id="badges-all">See all</button></div>
+    <div id="badge-art"></div>
+    <div>
+      <p id="badge-next"></p>
+      <div class="bar-track" id="badge-bar" role="progressbar" aria-labelledby="badge-next" aria-valuemin="0"><i></i></div>
+    </div>
+  </section>
+
+  <section class="tile next" aria-labelledby="next-title">
+    <div class="picture" id="picture">
+      <svg class="hills" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="320" height="200" class="h0"/><circle cx="222" cy="76" r="34" class="h1"/>
+        <path class="h2" d="M0 132c44-34 78-30 116-8s78 18 112-6 62-20 92 0v82H0z"/>
+        <path class="h3" d="M0 160c52-26 96-18 142-2s110 14 178-16v58H0z"/>
+        <path class="h4" d="M0 184c70-22 150-10 200-4s84 0 120-8v28H0z"/>
+      </svg>
+      <img id="next-photo" alt="" hidden>
+    </div>
+    <button class="icon notch" type="button" id="next-open" aria-label="Open this dream">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M6 14L14 6M7 6h7v7" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
+    </button>
+    <div class="words"><p id="next-due"></p><h2 id="next-title"></h2><p id="next-why"></p></div>
+  </section>
+
+  <section class="tile dreams" aria-label="Your dreams">
+    <fieldset class="tabs">
+      <legend class="sr">Show dreams for</legend>
+      <label><input type="radio" name="tab" value="week"><span>Week <b data-n="week"></b></span></label>
+      <label><input type="radio" name="tab" value="month"><span>Month <b data-n="month"></b></span></label>
+      <label><input type="radio" name="tab" value="year"><span>Year <b data-n="year"></b></span></label>
+    </fieldset>
+    <form id="add" autocomplete="off">
+      <label class="sr" for="title">New dream</label>
+      <input id="title" maxlength="140" enterkeyhint="done">
+      <button type="submit" aria-label="Add dream">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </form>
+    <div class="scroll" id="scroll">
+      <ul id="list"></ul>
+      <p id="empty" hidden></p>
+      <details id="came" hidden>
+        <summary>Came true <span id="came-n"></span></summary>
+        <ul id="done"></ul>
+      </details>
+    </div>
+  </section>
+  </div>
+</section>
+
+<section class="part" id="mood" aria-labelledby="mood-h">
+  <div class="rule"><span>Mood</span><span id="mood-n"></span></div>
+  <h2 class="lead" id="mood-h">Notice how the days feel, and what shapes them.</h2>
+  <div class="moods">
+    <section class="tile feel" id="feel" aria-label="Today’s mood">
+      <p class="q" id="feel-q">How does today feel?</p>
+      <p class="huge" id="feel-name"></p>
+      <svg id="face" viewBox="0 0 200 130" aria-hidden="true"><path/><path/><path/></svg>
+      <input type="range" id="feel-in" min="1" max="5" step="1" value="3" aria-label="Mood">
+      <fieldset id="feel-tags"><legend>What shaped it?</legend></fieldset>
+    </section>
+    <section class="tile line30" aria-labelledby="line-h">
+      <h3 id="line-h">Last 30 days</h3>
+      <div class="plot" id="plot"></div>
+      <p class="none" id="plot-none">Your mood line starts with the first day you note.</p>
+    </section>
+    <section class="tile shapes" aria-labelledby="shapes-h">
+      <h3 id="shapes-h">What good days share</h3>
+      <div id="gauge"></div>
+      <ul id="shares"></ul>
+      <p class="none" id="shapes-none">Pick what shaped a good or great day and it shows here.</p>
+    </section>
+    <section class="tile year" aria-labelledby="year-h">
+      <div class="head"><h3 id="year-h"></h3><ul class="legend" id="legend"></ul></div>
+      <div id="year" role="img"></div>
+    </section>
+  </div>
+</section>
+
+
+<section class="part memories" id="memories" aria-labelledby="mem-h">
+  <div class="rule"><span>Memories</span><span id="mem-n"></span></div>
+  <h2 class="lead" id="mem-h">Keep the good part of every day.</h2>
+  <div class="mem-grid">
+    <form class="tile write" id="mem-form">
+      <label for="note">What went better today?</label>
+      <textarea id="note" rows="3" maxlength="600" placeholder="A good conversation, a page finished, a walk in the sun"></textarea>
+      <div class="actions"><p id="mem-day"></p><button type="submit" class="solid" id="mem-save"></button></div>
+    </form>
+    <div class="tile archive">
+      <div class="find" id="find"><input type="search" id="mem-q" placeholder="Search memories" aria-label="Search your memories">
+        <button type="button" id="mem-star" aria-pressed="false">Starred</button></div>
+      <ol id="mem-list"></ol>
+      <button type="button" class="link" id="mem-more" hidden>Show older memories</button>
+      <p id="mem-empty">The good things you write down will gather here, one for each day.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="edit" class="sheet" closedby="any" aria-labelledby="edit-h" autofocus>
+  <form id="edit-form" method="dialog">
+    <div class="bar">
+      <h2 id="edit-h">Edit dream</h2>
+      <button class="icon" type="button" id="close" aria-label="Close">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+    <div class="photo">
+      <img id="e-photo" alt="" hidden>
+      <button type="button" id="photo-pick">Add a photo</button>
+      <button type="button" id="photo-clear" hidden>Remove</button>
+      <input type="file" id="photo-file" accept="image/*" hidden>
+    </div>
+    <label>Dream <input id="e-title" maxlength="140" required></label>
+    <label>Why it matters <textarea id="e-why" rows="2" maxlength="600"></textarea></label>
+    <div class="pair">
+      <label>After I <input id="e-cue" maxlength="120" placeholder="pour my morning tea"></label>
+      <label>I will, for two minutes <input id="e-tiny" maxlength="120" placeholder="open my notebook"></label>
+    </div>
+    <div class="two">
+      <label>Within
+        <select id="e-horizon"><option value="week">A week</option><option value="month">A month</option><option value="year">A year</option></select>
+      </label>
+      <label>Finish by <input id="e-due" type="date" required></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="quiet danger" id="delete">Delete</button>
+      <button type="submit" class="solid">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="msg" class="sheet" closedby="any" aria-labelledby="msg-h" aria-describedby="msg-text">
+  <form method="dialog">
+    <div id="msg-art" aria-hidden="true"></div>
+    <h2 id="msg-h"></h2>
+    <p id="msg-text"></p>
+    <div class="actions">
+      <button type="button" class="tint" id="msg-more"></button>
+      <button type="submit" class="solid" autofocus>OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="progress" class="sheet" closedby="any" aria-labelledby="progress-h" autofocus>
+  <div class="bar">
+    <h2 id="progress-h">Your progress</h2>
+    <button class="icon" type="button" id="progress-close" aria-label="Close">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </div>
+  <dl id="stats"></dl>
+  <h3>Last 16 weeks</h3>
+  <div id="cal" role="img"></div>
+  <p class="key"><i class="on"></i>Step taken <i class="won"></i>Dream came true</p>
+  <h3 id="all-h">Badges</h3>
+  <ul id="all"></ul>
+</dialog>
+
+<dialog id="theme" class="sheet" closedby="any" aria-labelledby="theme-h">
+  <form method="dialog">
+    <div class="bar"><h2 id="theme-h">Theme</h2><button class="icon" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <fieldset aria-labelledby="theme-h">
+      <label><input type="radio" name="theme" value="auto"><i class="swatch" data-t="auto" aria-hidden="true"></i><span><b>Match this device</b><small id="theme-auto"></small></span></label>
+      <label><input type="radio" name="theme" value="light"><i class="swatch" data-t="light" aria-hidden="true"></i><span><b>Light</b></span></label>
+      <label><input type="radio" name="theme" value="dark"><i class="swatch" data-t="dark" aria-hidden="true"></i><span><b>Dark</b></span></label>
+      <label><input type="radio" name="theme" value="sun"><i class="swatch" data-t="sun" aria-hidden="true"></i><span><b>Sunrise to sunset</b><small id="theme-sun"></small></span></label>
+    </fieldset>
+    <p id="theme-note" role="status"></p>
+  </form>
+</dialog>
+
+<dialog id="name" class="sheet" closedby="any" aria-labelledby="name-h">
+  <form method="dialog">
+    <h2 id="name-h">What should I call you?</h2>
+    <input id="name-in" maxlength="40" aria-labelledby="name-h" autocomplete="given-name" autofocus>
+    <label for="identity">I’m becoming someone who</label>
+    <input id="identity" maxlength="120" placeholder="shows up every day" autocomplete="off">
+    <div class="actions"><button type="button" class="tint" id="name-no">Cancel</button><button type="submit" class="solid">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="quiet" aria-labelledby="quiet-text" autofocus>
+  <p id="quiet-text"></p>
+  <p id="quiet-sub"></p>
+  <button type="button" class="tint" id="quiet-end">End</button>
+</dialog>
+
+<div id="toast" class="liquid" role="status"><i aria-hidden="true"></i><span id="toast-text"></span><button type="button" id="undo" hidden>Undo</button></div>
+<script src="app.bundle.js"></script>
+</body>
+</html>
