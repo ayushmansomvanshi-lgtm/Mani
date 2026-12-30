@@ -1,0 +1,4 @@
+{
+  "buildCommand": "npm run build && mkdir -p public && cp index.html style.css app.bundle.js public/",
+  "outputDirectory": "public"
+}
